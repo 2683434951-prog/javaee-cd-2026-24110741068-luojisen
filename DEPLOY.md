@@ -15,13 +15,14 @@
 
 ```powershell
 # 方式一：用 MySQL 客户端（Navicat / IDEA 数据库面板 / mysql 命令行）
-mysql -uroot -p < sql/schema.sql
+mysql -uroot -p < db/01_schema.sql
+mysql -uroot -p < db/02_data.sql
 
-# 方式二：本机 mysql 客户端不可用时，用仓库里的小工具
-java -cp <mysql-connector-j-x.x.x.jar> tools/InitDb.java sql/schema.sql
+# 方式二：本机 mysql 客户端不可用时，用仓库里的小工具（默认依次执行 db 下两个脚本）
+java -cp <mysql-connector-j-x.x.x.jar> tools/InitDb.java
 ```
 
-脚本会 `CREATE DATABASE IF NOT EXISTS score_db`，建 3 张表（`student`、`user`、`score`）并写入测试数据（6 个学生、10 条成绩）。脚本可重复执行，执行后会重建表。
+脚本会 `CREATE DATABASE IF NOT EXISTS score_db`，建 3 张表（`student`、`user`、`score`）并写入测试数据（6 个学生、10 条成绩）。脚本可重复执行，执行后会重建表。`user.password` 保存密码的 MD5 摘要。
 
 ## 3. 配置数据库连接
 
