@@ -33,44 +33,44 @@
 
 ## 四、目录说明
 
-```
-.
-├── README.md                      本文件
-├── DEPLOY.md                      部署说明与故障排查
-├── AI_LOG.md                      AI 协作记录
-├── pom.xml                        Maven 配置
-├── deploy.bat / start-server.bat / stop-server.bat   本机一键部署/启停脚本
-├── db/
-│   ├── 01_schema.sql              建库建表（含主键、外键、唯一索引、课程索引）
-│   └── 02_data.sql                初始化数据（6 名学生、2 个账号、10 条成绩）
-├── docs/
-│   ├── 需求/需求规格说明书.md
-│   ├── 设计/架构设计说明书.md
-│   ├── 设计/数据库设计说明书.md
-│   ├── 设计/接口清单.md
-│   ├── 测试/测试用例集.md
-│   ├── 测试/测试报告.md
-│   ├── 测试/缺陷登记与回归记录.md
-│   └── screenshots/               界面截图
-├── src/main/java/com/example/score/
-│   ├── util/DBUtil.java           加载驱动、读取 db.properties、连接、关闭资源
-│   ├── util/PasswordUtil.java     密码 MD5 摘要
-│   ├── entity/User.java           用户实体
-│   ├── entity/Score.java          成绩实体
-│   ├── dao/UserDao.java           登录查询（按用户名 + 密码摘要）
-│   ├── dao/StudentDao.java        学号是否存在、查姓名
-│   ├── dao/ScoreDao.java          录入、按学号查、平均分、及格率、人数
-│   ├── servlet/LoginServlet.java  /login
-│   ├── servlet/LogoutServlet.java /logout
-│   ├── servlet/ScoreServlet.java  /score（action=list/stats/add）
-│   ├── servlet/HealthServlet.java /health
-│   ├── servlet/TestServlet.java   /test（开发自检）
-│   └── filter/EncodingFilter.java、LoginFilter.java
-├── src/main/webapp/               JSP 页面、CSS、web.xml
-├── src/main/resources/db.properties.example   数据库配置模板
-├── tools/InitDb.java              用 JDBC 执行 db 脚本的小工具
-└── 实验报告/                      实验一至实验八报告（JavaEE 实验）
-```
+
+    .
+    ├── README.md                      本文件
+    ├── DEPLOY.md                      部署说明与故障排查
+    ├── AI_LOG.md                      AI 协作记录
+    ├── pom.xml                        Maven 配置
+    ├── deploy.bat / start-server.bat / stop-server.bat   本机一键部署/启停脚本
+    ├── db/
+    │   ├── 01_schema.sql              建库建表（含主键、外键、唯一索引、课程索引）
+    │   └── 02_data.sql                初始化数据（6 名学生、2 个账号、10 条成绩）
+    ├── docs/
+    │   ├── 需求/需求规格说明书.md
+    │   ├── 设计/架构设计说明书.md
+    │   ├── 设计/数据库设计说明书.md
+    │   ├── 设计/接口清单.md
+    │   ├── 测试/测试用例集.md
+    │   ├── 测试/测试报告.md
+    │   ├── 测试/缺陷登记与回归记录.md
+    │   └── screenshots/               界面截图
+    ├── src/main/java/com/example/score/
+    │   ├── util/DBUtil.java           加载驱动、读取 db.properties、连接、关闭资源
+    │   ├── util/PasswordUtil.java     密码 MD5 摘要
+    │   ├── entity/User.java           用户实体
+    │   ├── entity/Score.java          成绩实体
+    │   ├── dao/UserDao.java           登录查询（按用户名 + 密码摘要）
+    │   ├── dao/StudentDao.java        学号是否存在、查姓名
+    │   ├── dao/ScoreDao.java          录入、按学号查、平均分、及格率、人数
+    │   ├── servlet/LoginServlet.java  /login
+    │   ├── servlet/LogoutServlet.java /logout
+    │   ├── servlet/ScoreServlet.java  /score（action=list/stats/add）
+    │   ├── servlet/HealthServlet.java /health
+    │   ├── servlet/TestServlet.java   /test（开发自检）
+    │   └── filter/EncodingFilter.java、LoginFilter.java
+    ├── src/main/webapp/               JSP 页面、CSS、web.xml
+    ├── src/main/resources/db.properties.example   数据库配置模板
+    ├── tools/InitDb.java              用 JDBC 执行 db 脚本的小工具
+    └── 实验报告/                      实验一至实验八报告（JavaEE 实验）
+
 
 ## 五、数据库初始化
 
