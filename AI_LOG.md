@@ -18,6 +18,7 @@
 | AI-05 | 2026-11-04 | 一键部署与 Git 提交 | 提供 deploy.bat/start-server.bat/stop-server.bat、README、TEST-REPORT，并准备公开 GitHub 仓库 | 三个 bat 脚本、README.md、TEST-REPORT.md、部署说明 | 采纳；执行 deploy.bat 完成打包—清理—复制 war—启动；将数据库密码从 DBUtil 移入 `db.properties` 并加入 .gitignore，重写历史确保不泄露密码 | 一键部署访问 200；统计 70.0/60.0%；公开仓库无 db.properties 与密码 |
 | AI-06 | 2026-12-08 | 实验六至八：部署搭档项目 | 按搭档仓库 interactive_game（javaee 目录、魔识项目）的 DEPLOY.md 部署，并重写实验六/七/八报告 | 部署步骤、报告三份 docx；为本人项目补 `/health` 健康检查与 DEPLOY.md | 采纳部署与报告；搭档代码只读 clone，未修改；本人项目新增 `HealthServlet` 与 DEPLOY.md；对本机缺 docker、JDK 版本差异等按实际情况记录 | 搭档项目 `/moshi/health` 返回 status=UP,db=UP；本人 `/score-management/health` 返回 status=UP,db=UP |
 | AI-07 | 2026-12-28 | 课程设计仓库规范化 | 按课程设计四份文件要求重构仓库：README（题目编号/技术栈/运行/数据库/目录/AI 声明）、docs/需求、docs/设计、docs/测试、db/、AI_LOG.md | 需求规格说明书、架构设计说明书、数据库设计说明书、接口清单、测试用例集、测试报告、缺陷登记与回归记录、db/01_schema.sql、db/02_data.sql、AI_LOG.md；代码增加密码 MD5 摘要与课程索引 | 采纳并逐项核对目录；**修改**：`user.password` 改用 MD5 摘要（`PasswordUtil`），测试账号仍可用 123456 登录；score 增加 `idx_score_course(course_name)`；`InitDb` 支持默认执行 db 下两个脚本 | 2026-12-28 回归：建库脚本执行成功；教师/学生登录跳转、统计 70.0/60.0%、学生 85/78/81.5、`/health` 均正常 |
+| AI-08 | 2026-12-28 | 回应第一轮平台评语 | 按评语逐条检查：抽题编号、流程图代码块、LoginFilter 路径规则、测试账号说明、提交信息格式、DEPLOY.md 完整性 | 将 Mermaid 图改为闭合的纯文本流程图；在接口清单新增“过滤器配置”章节；在 db/02_data.sql 与 README 补充测试账号说明；重写完整的 DEPLOY.md；核对历史 commit 信息（均为 类型: 描述 或 PR 合并信息） | 采纳；未编造抽题编号（需本人提供实际抽题记录）；新增提交统一使用 `fix(docs):`/`docs(deploy):` 等格式；流程图代码块已用脚本核对全部成对 | 文档代码块检查通过（成对）；本次只改文档，不影响已部署应用 |
 
 ## 未采纳或拒绝的 AI 建议
 
