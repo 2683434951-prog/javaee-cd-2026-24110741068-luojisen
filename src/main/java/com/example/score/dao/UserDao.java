@@ -2,6 +2,7 @@ package com.example.score.dao;
 
 import com.example.score.entity.User;
 import com.example.score.util.DBUtil;
+import com.example.score.util.PasswordUtil;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -14,7 +15,8 @@ import java.sql.SQLException;
 public class UserDao {
 
     /**
-     * 按用户名 + 密码查用户，查不到返回 null。
+     * 按用户名 + 密码摘要查用户，查不到返回 null。
+     * 密码在库里存的是 MD5 摘要，这里先把输入密码转成摘要再匹配。
      * 用 PreparedStatement：即使输入 ' or '1'='1 也只会被当成普通字符串，防 SQL 注入。
      */
     public User login(String username, String password) throws SQLException {
@@ -27,7 +29,7 @@ public class UserDao {
             conn = DBUtil.getConnection();
             ps = conn.prepareStatement(sql);
             ps.setString(1, username);
-            ps.setString(2, password);
+            ps.setString(2, PasswordUtil.md5(password));
             rs = ps.executeQuery();
             if (rs.next()) {
                 User u = new User();
