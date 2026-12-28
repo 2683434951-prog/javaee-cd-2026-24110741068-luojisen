@@ -6,15 +6,18 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Properties;
 
 /**
  * 建库脚本执行器。
- * 本机 mysql 命令行客户端缺少 OpenSSL DLL 起不来，所以用 JDBC 执行 schema.sql。
+ * 本机 mysql 命令行客户端缺少 OpenSSL DLL 起不来，所以用 JDBC 执行 db 下的脚本。
  * 连接信息从 src/main/resources/db.properties 读取（该文件不进 Git）。
  *
  * 用法（在项目根目录执行）：
- *   java -cp <mysql-connector-j.jar> tools/InitDb.java sql/schema.sql
+ *   java -cp <mysql-connector-j.jar> tools/InitDb.java
+ * 不带参数时依次执行 db/01_schema.sql、db/02_data.sql；也可手动传入多个 sql 文件。
  */
 public class InitDb {
 
@@ -30,27 +33,37 @@ public class InitDb {
         String url = "jdbc:mysql://localhost:3306/"
                 + "?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&allowPublicKeyRetrieval=true";
 
-        Path file = Path.of(args.length > 0 ? args[0] : "sql/schema.sql");
-        String content = Files.readString(file, StandardCharsets.UTF_8);
-
-        StringBuilder cleaned = new StringBuilder();
-        for (String line : content.split("\n")) {
-            if (line.trim().startsWith("--")) {
-                continue;
+        List<Path> files = new ArrayList<>();
+        if (args.length > 0) {
+            for (String a : args) {
+                files.add(Path.of(a));
             }
-            cleaned.append(line).append('\n');
+        } else {
+            files.add(Path.of("db/01_schema.sql"));
+            files.add(Path.of("db/02_data.sql"));
         }
 
         try (Connection conn = DriverManager.getConnection(
                 url, props.getProperty("db.username"), props.getProperty("db.password"))) {
-            for (String raw : cleaned.toString().split(";")) {
-                String sql = raw.trim();
-                if (sql.isEmpty()) {
-                    continue;
+            for (Path file : files) {
+                String content = Files.readString(file, StandardCharsets.UTF_8);
+                StringBuilder cleaned = new StringBuilder();
+                for (String line : content.split("\n")) {
+                    if (line.trim().startsWith("--")) {
+                        continue;
+                    }
+                    cleaned.append(line).append('\n');
                 }
-                try (Statement st = conn.createStatement()) {
-                    st.execute(sql);
+                for (String raw : cleaned.toString().split(";")) {
+                    String sql = raw.trim();
+                    if (sql.isEmpty()) {
+                        continue;
+                    }
+                    try (Statement st = conn.createStatement()) {
+                        st.execute(sql);
+                    }
                 }
+                System.out.println("executed " + file);
             }
             System.out.println("schema executed OK");
 
