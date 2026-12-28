@@ -94,6 +94,8 @@ java -cp <mysql-connector-j-8.4.0.jar> tools/InitDb.java
 
 脚本会创建 `score_db`、`student`、`user`、`score`，并写入 6 个学生、2 个账号、10 条成绩；重复执行会重建表结构（`01_schema.sql` 含 DROP TABLE，仅用于初始化/演示）。
 
+初始测试账号（详见 `db/02_data.sql` 注释与第七节）：教师 `teacher / 123456`；学生 `2024001 / 123456`（张三）。
+
 ## 六、本地运行
 
 ### 1. IDEA
