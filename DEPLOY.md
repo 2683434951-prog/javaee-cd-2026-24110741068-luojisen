@@ -178,3 +178,15 @@ java -cp <mysql-connector-j.jar> tools/InitDb.java
 ```
 
 或在 MySQL 客户端依次重新执行 `db/01_schema.sql`、`db/02_data.sql`。
+
+## 10. 生产环境与连接池注意事项
+
+本项目为课程演示，使用 `DriverManager` 每次获取连接，未引入连接池（保持课程范围）。如部署到生产环境，建议：
+
+1. **使用连接池**：在 Tomcat 的 `context.xml` 中配置 `Resource`（Tomcat JDBC Pool / DBCP），设置 `maxTotal`、`maxIdle`、`maxWait`、连接校验与泄漏回收参数，代码通过 `DataSource` 获取连接，避免每次请求新建物理连接。
+2. **使用最小权限数据库账号**：不要用 `root`；为应用创建只对 `score_db` 有 `SELECT/INSERT/UPDATE/DELETE` 权限的账号，密码不要写进代码或仓库；本机可用 `db.properties`，服务器建议环境变量或密钥管理。
+3. **连接安全**：生产环境启用数据库 TLS（`useSSL=true` 并配置可信证书），MySQL 端口只对本机/内网开放；限制 Tomcat 管理端口访问来源。
+4. **弱密码与认证**：测试账号 `123456` 只能用于课程演示，公网部署前必须修改；登录失败次数限制、验证码、CSRF 防护、会话固定防护等按实际部署要求补充，不能直接照搬演示配置。
+5. **减少信息暴露**：生产关闭 `/test` 自检接口或加访问限制；Tomcat 错误页关闭详细堆栈；`/health` 会访问数据库，监控频率不宜过高，避免把数据库连接打满。
+6. **备份与迁移**：定期备份 `score_db`；`db/01_schema.sql` 含 `DROP TABLE`，生产环境禁止直接执行；结构变更应使用增量 SQL 并在测试环境验证。
+7. **部署前检查**：确认 `javax.servlet.*` 与 Tomcat 9 匹配、数据库配置未被提交、日志目录可写、8080/管理端口未被公网暴露。
