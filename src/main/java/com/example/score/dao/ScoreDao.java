@@ -1,5 +1,6 @@
 package com.example.score.dao;
 
+import com.example.score.entity.CourseStats;
 import com.example.score.entity.Score;
 import com.example.score.util.DBUtil;
 
@@ -55,11 +56,27 @@ public class ScoreDao {
     }
 
     /**
-     * 查询某学生的所有成绩。
+     * 查询某学生的所有成绩（不分页，供自检接口/兼容旧调用）。
      */
     public List<Score> getByStudentNo(String studentNo) throws SQLException {
+        return getByStudentNo(studentNo, 0, Integer.MAX_VALUE);
+    }
+
+    /**
+     * 分页查询某学生成绩，按课程名排序。
+     *
+     * @param offset 起始偏移（从 0 开始）
+     * @param limit  每页条数
+     */
+    public List<Score> getByStudentNo(String studentNo, int offset, int limit) throws SQLException {
+        if (offset < 0) {
+            offset = 0;
+        }
+        if (limit <= 0) {
+            limit = 10;
+        }
         String sql = "SELECT id, student_no, course_name, score FROM score "
-                + "WHERE student_no = ? ORDER BY course_name";
+                + "WHERE student_no = ? ORDER BY course_name LIMIT ?, ?";
         List<Score> list = new ArrayList<>();
         Connection conn = null;
         PreparedStatement ps = null;
@@ -68,14 +85,11 @@ public class ScoreDao {
             conn = DBUtil.getConnection();
             ps = conn.prepareStatement(sql);
             ps.setString(1, studentNo);
+            ps.setInt(2, offset);
+            ps.setInt(3, limit);
             rs = ps.executeQuery();
             while (rs.next()) {
-                Score s = new Score();
-                s.setId(rs.getInt("id"));
-                s.setStudentNo(rs.getString("student_no"));
-                s.setCourseName(rs.getString("course_name"));
-                s.setScore(rs.getDouble("score"));
-                list.add(s);
+                list.add(mapScore(rs));
             }
             return list;
         } finally {
@@ -84,21 +98,39 @@ public class ScoreDao {
     }
 
     /**
-     * 某门课的平均分。没有记录时返回 0。
+     * 某学生的成绩总条数（分页总页数计算用）。
      */
-    public double getAvg(String courseName) throws SQLException {
-        String sql = "SELECT AVG(score) FROM score WHERE course_name = ?";
+    public int countByStudentNo(String studentNo) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM score WHERE student_no = ?";
         Connection conn = null;
         PreparedStatement ps = null;
         ResultSet rs = null;
         try {
             conn = DBUtil.getConnection();
             ps = conn.prepareStatement(sql);
-            ps.setString(1, courseName);
+            ps.setString(1, studentNo);
+            rs = ps.executeQuery();
+            return rs.next() ? rs.getInt(1) : 0;
+        } finally {
+            DBUtil.close(rs, ps, conn);
+        }
+    }
+
+    /**
+     * 某学生的个人平均分，没有记录时返回 0。
+     */
+    public double getAvgByStudentNo(String studentNo) throws SQLException {
+        String sql = "SELECT AVG(score) FROM score WHERE student_no = ?";
+        Connection conn = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        try {
+            conn = DBUtil.getConnection();
+            ps = conn.prepareStatement(sql);
+            ps.setString(1, studentNo);
             rs = ps.executeQuery();
             if (rs.next()) {
                 double avg = rs.getDouble(1);
-                // 一行记录都没有时 AVG 返回 NULL，getDouble 得到 0，这里用 wasNull 区分
                 return rs.wasNull() ? 0 : avg;
             }
             return 0;
@@ -108,10 +140,14 @@ public class ScoreDao {
     }
 
     /**
-     * 某门课的参考人数。
+     * 查询某门课的全部成绩（含学生姓名），用于统计页的明细表。
      */
-    public int getCount(String courseName) throws SQLException {
-        String sql = "SELECT COUNT(*) FROM score WHERE course_name = ?";
+    public List<Score> getByCourse(String courseName) throws SQLException {
+        String sql = "SELECT sc.id, sc.student_no, st.name AS student_name, "
+                + "sc.course_name, sc.score "
+                + "FROM score sc JOIN student st ON sc.student_no = st.student_no "
+                + "WHERE sc.course_name = ? ORDER BY sc.student_no";
+        List<Score> list = new ArrayList<>();
         Connection conn = null;
         PreparedStatement ps = null;
         ResultSet rs = null;
@@ -120,18 +156,23 @@ public class ScoreDao {
             ps = conn.prepareStatement(sql);
             ps.setString(1, courseName);
             rs = ps.executeQuery();
-            return rs.next() ? rs.getInt(1) : 0;
+            while (rs.next()) {
+                Score s = mapScore(rs);
+                s.setStudentName(rs.getString("student_name"));
+                list.add(s);
+            }
+            return list;
         } finally {
             DBUtil.close(rs, ps, conn);
         }
     }
 
     /**
-     * 某门课的及格率，返回百分数值（例如 60.0 表示 60%）。
-     * 总数为 0 时返回 0，避免除零。
+     * 一门课程的统计结果：一次 SQL 同时取平均分、总人数、及格人数和及格率。
+     * 没有记录时平均分、及格率、人数均为 0。
      */
-    public double getPassRate(String courseName) throws SQLException {
-        String sql = "SELECT COUNT(*) AS total, "
+    public CourseStats getStats(String courseName) throws SQLException {
+        String sql = "SELECT AVG(score) AS avg_score, COUNT(*) AS total, "
                 + "SUM(CASE WHEN score >= 60 THEN 1 ELSE 0 END) AS passed "
                 + "FROM score WHERE course_name = ?";
         Connection conn = null;
@@ -143,16 +184,49 @@ public class ScoreDao {
             ps.setString(1, courseName);
             rs = ps.executeQuery();
             if (rs.next()) {
+                double avg = rs.getDouble("avg_score");
+                if (rs.wasNull()) {
+                    avg = 0;
+                }
                 int total = rs.getInt("total");
                 int passed = rs.getInt("passed");
-                if (total == 0) {
-                    return 0;
-                }
-                return passed * 100.0 / total;
+                double passRate = (total == 0) ? 0 : (passed * 100.0 / total);
+                return new CourseStats(avg, passRate, total, passed);
             }
-            return 0;
+            return new CourseStats(0, 0, 0, 0);
         } finally {
             DBUtil.close(rs, ps, conn);
         }
+    }
+
+    /**
+     * 某门课的平均分。没有记录时返回 0。
+     */
+    public double getAvg(String courseName) throws SQLException {
+        return getStats(courseName).getAvg();
+    }
+
+    /**
+     * 某门课的参考人数。
+     */
+    public int getCount(String courseName) throws SQLException {
+        return getStats(courseName).getTotal();
+    }
+
+    /**
+     * 某门课的及格率，返回百分数值（例如 60.0 表示 60%）。
+     * 总数为 0 时返回 0，避免除零。
+     */
+    public double getPassRate(String courseName) throws SQLException {
+        return getStats(courseName).getPassRate();
+    }
+
+    private Score mapScore(ResultSet rs) throws SQLException {
+        Score s = new Score();
+        s.setId(rs.getInt("id"));
+        s.setStudentNo(rs.getString("student_no"));
+        s.setCourseName(rs.getString("course_name"));
+        s.setScore(rs.getDouble("score"));
+        return s;
     }
 }

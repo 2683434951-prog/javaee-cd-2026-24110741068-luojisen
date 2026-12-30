@@ -38,7 +38,7 @@
                     <tbody>
                     <c:forEach var="s" items="${scores}" varStatus="st">
                         <tr>
-                            <td>${st.count}</td>
+                            <td>${(page - 1) * pageSize + st.count}</td>
                             <td>${s.courseName}</td>
                             <td>${s.scoreText}</td>
                             <td>
@@ -57,6 +57,15 @@
                     </tr>
                     </tfoot>
                 </table>
+                <div class="pager" style="margin-top:14px;display:flex;gap:12px;align-items:center">
+                    <c:if test="${page > 1}">
+                        <a class="btn ghost" href="${pageContext.request.contextPath}/score?action=list&page=${page - 1}">上一页</a>
+                    </c:if>
+                    <span class="sub" style="margin:0">第 ${page} / ${totalPages} 页，共 ${count} 条</span>
+                    <c:if test="${page < totalPages}">
+                        <a class="btn ghost" href="${pageContext.request.contextPath}/score?action=list&page=${page + 1}">下一页</a>
+                    </c:if>
+                </div>
             </c:otherwise>
         </c:choose>
     </div>

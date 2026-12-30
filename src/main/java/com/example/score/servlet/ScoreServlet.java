@@ -2,6 +2,7 @@ package com.example.score.servlet;
 
 import com.example.score.dao.ScoreDao;
 import com.example.score.dao.StudentDao;
+import com.example.score.entity.CourseStats;
 import com.example.score.entity.Score;
 
 import javax.servlet.ServletException;
@@ -57,7 +58,10 @@ public class ScoreServlet extends HttpServlet {
         }
     }
 
-    /** 学生查看本人成绩，并算个人平均分 */
+    /** 学生成绩每页条数 */
+    private static final int PAGE_SIZE = 5;
+
+    /** 学生查看本人成绩，并算个人平均分（支持 page 参数分页） */
     private void showList(HttpServletRequest req, HttpServletResponse resp)
             throws Exception {
         HttpSession session = req.getSession(false);
@@ -67,21 +71,30 @@ public class ScoreServlet extends HttpServlet {
             return;
         }
 
-        List<Score> list = scoreDao.getByStudentNo(studentNo);
-        double sum = 0;
-        for (Score s : list) {
-            sum += s.getScore();
+        int total = scoreDao.countByStudentNo(studentNo);
+        int totalPages = (total == 0) ? 1 : (total + PAGE_SIZE - 1) / PAGE_SIZE;
+        int page = parseInt(req.getParameter("page"), 1);
+        if (page < 1) {
+            page = 1;
         }
-        double avg = list.isEmpty() ? 0 : sum / list.size();
+        if (page > totalPages) {
+            page = totalPages;
+        }
+
+        List<Score> list = scoreDao.getByStudentNo(studentNo, (page - 1) * PAGE_SIZE, PAGE_SIZE);
+        double avg = scoreDao.getAvgByStudentNo(studentNo);
 
         req.setAttribute("scores", list);
-        req.setAttribute("count", list.size());
+        req.setAttribute("count", total);
         req.setAttribute("avg", String.format("%.1f", avg));
         req.setAttribute("studentName", studentDao.getName(studentNo));
+        req.setAttribute("page", page);
+        req.setAttribute("totalPages", totalPages);
+        req.setAttribute("pageSize", PAGE_SIZE);
         req.getRequestDispatcher("/student/myScores.jsp").forward(req, resp);
     }
 
-    /** 教师查看课程平均分、及格率 */
+    /** 教师查看课程平均分、及格率及成绩明细 */
     private void showStats(HttpServletRequest req, HttpServletResponse resp)
             throws Exception {
         String courseName = req.getParameter("courseName");
@@ -89,16 +102,16 @@ public class ScoreServlet extends HttpServlet {
             courseName = COURSES.get(0);
         }
 
-        double avg = scoreDao.getAvg(courseName);
-        double passRate = scoreDao.getPassRate(courseName);
-        int count = scoreDao.getCount(courseName);
+        CourseStats stats = scoreDao.getStats(courseName);
+        List<Score> records = scoreDao.getByCourse(courseName);
 
         req.setAttribute("courseName", courseName);
         req.setAttribute("courses", COURSES);
-        req.setAttribute("avg", String.format("%.1f", avg));
-        req.setAttribute("passRate", String.format("%.1f", passRate));
-        req.setAttribute("count", count);
-        req.setAttribute("passCount", (int) Math.round(count * passRate / 100.0));
+        req.setAttribute("avg", String.format("%.1f", stats.getAvg()));
+        req.setAttribute("passRate", String.format("%.1f", stats.getPassRate()));
+        req.setAttribute("count", stats.getTotal());
+        req.setAttribute("passCount", stats.getPassed());
+        req.setAttribute("records", records);
         req.getRequestDispatcher("/teacher/stats.jsp").forward(req, resp);
     }
 
@@ -152,5 +165,16 @@ public class ScoreServlet extends HttpServlet {
 
     private static String trim(String s) {
         return s == null ? "" : s.trim();
+    }
+
+    private static int parseInt(String s, int defaultValue) {
+        if (s == null || s.trim().isEmpty()) {
+            return defaultValue;
+        }
+        try {
+            return Integer.parseInt(s.trim());
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
     }
 }

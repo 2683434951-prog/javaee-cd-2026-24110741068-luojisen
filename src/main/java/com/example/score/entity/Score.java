@@ -11,6 +11,7 @@ public class Score implements Serializable {
 
     private int id;
     private String studentNo;
+    private String studentName;
     private String courseName;
     private double score;
 
@@ -37,6 +38,14 @@ public class Score implements Serializable {
 
     public void setStudentNo(String studentNo) {
         this.studentNo = studentNo;
+    }
+
+    public String getStudentName() {
+        return studentName;
+    }
+
+    public void setStudentName(String studentName) {
+        this.studentName = studentName;
     }
 
     public String getCourseName() {

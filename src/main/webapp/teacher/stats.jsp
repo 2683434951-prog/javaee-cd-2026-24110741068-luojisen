@@ -55,6 +55,71 @@
             <p class="empty">这门课还没有任何成绩记录，统计结果为 0。</p>
         </c:if>
     </div>
+
+    <div class="card">
+        <h2>成绩明细（点击表头排序）</h2>
+        <c:choose>
+            <c:when test="${empty records}">
+                <p class="empty">这门课还没有任何成绩记录。</p>
+            </c:when>
+            <c:otherwise>
+                <table id="scoreTable">
+                    <thead>
+                    <tr>
+                        <th onclick="sortTable(0)" style="cursor:pointer">学号 ⇅</th>
+                        <th onclick="sortTable(1)" style="cursor:pointer">姓名 ⇅</th>
+                        <th onclick="sortTable(2)" style="cursor:pointer">分数 ⇅</th>
+                        <th>是否及格</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <c:forEach var="r" items="${records}">
+                        <tr>
+                            <td><c:out value="${r.studentNo}"/></td>
+                            <td><c:out value="${r.studentName}"/></td>
+                            <td data-value="${r.score}"><c:out value="${r.scoreText}"/></td>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${r.score >= 60}">及格</c:when>
+                                    <c:otherwise>不及格</c:otherwise>
+                                </c:choose>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+            </c:otherwise>
+        </c:choose>
+    </div>
 </div>
+<script>
+    function sortTable(col) {
+        var table = document.getElementById("scoreTable");
+        if (!table) return;
+        var tbody = table.tBodies[0];
+        var rows = Array.prototype.slice.call(tbody.rows);
+        var currentCol = table.getAttribute("data-sort-col");
+        var currentDir = table.getAttribute("data-sort-dir");
+        var dir = (currentCol === String(col) && currentDir === "asc") ? "desc" : "asc";
+        rows.sort(function (a, b) {
+            var x, y;
+            if (col === 2) {
+                x = parseFloat(a.cells[col].getAttribute("data-value"));
+                y = parseFloat(b.cells[col].getAttribute("data-value"));
+            } else {
+                x = a.cells[col].textContent.trim();
+                y = b.cells[col].textContent.trim();
+            }
+            if (x < y) return dir === "asc" ? -1 : 1;
+            if (x > y) return dir === "asc" ? 1 : -1;
+            return 0;
+        });
+        for (var i = 0; i < rows.length; i++) {
+            tbody.appendChild(rows[i]);
+        }
+        table.setAttribute("data-sort-col", String(col));
+        table.setAttribute("data-sort-dir", dir);
+    }
+</script>
 </body>
 </html>
