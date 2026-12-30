@@ -7,7 +7,19 @@
 
     <display-name>score-management</display-name>
 
-    <!-- 过滤器顺序由 web.xml 中的声明顺序决定：先编码，再登录校验 -->
+    <!--
+        过滤器顺序由 web.xml 中的声明顺序决定：先 EncodingFilter，再 LoginFilter。
+        EncodingFilter：匹配 /*，统一设置请求/响应字符编码为 UTF-8；
+                        对所有请求生效，不做权限判断。
+        LoginFilter：只匹配 /teacher/*、/student/*、/score 三个受保护路径；
+                     从 Session 读取 role：
+                       - 未登录（无 Session 或 role 为空）→ 重定向 login.jsp?need=1；
+                       - 学生访问 /teacher/* → 重定向 student/index.jsp；
+                       - 教师访问 /student/* → 重定向 teacher/index.jsp；
+                       - 已登录且角色匹配 → 放行 chain.doFilter。
+                     /login、/login.jsp、/logout、/health、/test、/index.jsp、/css/* 不经过登录拦截。
+    -->
+    <!-- 1. 编码过滤器：统一 UTF-8 -->
     <filter>
         <filter-name>EncodingFilter</filter-name>
         <filter-class>com.example.score.filter.EncodingFilter</filter-class>
@@ -17,6 +29,7 @@
         <url-pattern>/*</url-pattern>
     </filter-mapping>
 
+    <!-- 2. 登录与角色过滤器：未登录踢回登录页，角色不匹配跳回本人首页 -->
     <filter>
         <filter-name>LoginFilter</filter-name>
         <filter-class>com.example.score.filter.LoginFilter</filter-class>
