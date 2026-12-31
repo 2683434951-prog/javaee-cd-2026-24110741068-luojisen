@@ -40,6 +40,8 @@ public class ScoreServlet extends HttpServlet {
                 showList(req, resp);
             } else if ("stats".equals(action)) {
                 showStats(req, resp);
+            } else if ("add".equals(action)) {
+                showAddPage(req, resp);
             } else {
                 resp.sendRedirect(req.getContextPath() + "/index.jsp");
             }
@@ -60,6 +62,13 @@ public class ScoreServlet extends HttpServlet {
 
     /** 学生成绩每页条数 */
     private static final int PAGE_SIZE = 5;
+
+    /** 教师打开录入成绩页面，先准备课程下拉选项 */
+    private void showAddPage(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+        req.setAttribute("courses", COURSES);
+        req.getRequestDispatcher("/teacher/addScore.jsp").forward(req, resp);
+    }
 
     /** 学生查看本人成绩，并算个人平均分（支持 page 参数分页） */
     private void showList(HttpServletRequest req, HttpServletResponse resp)

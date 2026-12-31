@@ -19,7 +19,7 @@
     </div>
 
     <div class="menu">
-        <a class="item" href="${pageContext.request.contextPath}/teacher/addScore.jsp">
+        <a class="item" href="${pageContext.request.contextPath}/score?action=add">
             <strong>录入成绩</strong>
             <span>按学号 + 课程录入 0-100 的分数</span>
         </a>
